@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wayback Explorer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #5a75f5;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --accent-alt: #4895ef;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --success: #4ade80;
+            --warning: #f72585;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-dark: #1a1a2e;
+            --text-light: #f0f0f0;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --shadow-hover: rgba(67, 97, 238, 0.25);
+            --transition: all 0.3s ease;
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, #e0e0e0 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0 30px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.15rem;
+            color: var(--dark);
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 15px;
+            font-weight: 400;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: var(--transition);
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .url-input {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .url-input input {
+            flex: 1;
+            padding: 18px 22px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            box-shadow: inset 0 2px 8px var(--shadow);
+            min-width: 200px;
+            transition: var(--transition);
+        }
+
+        .url-input input::placeholder {
+            color: #888;
+        }
+
+        .url-input input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--accent), inset 0 2px 8px var(--shadow);
+        }
+
+        .url-input button {
+            padding: 16px 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .url-input button:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .url-input button:active {
+            transform: translateY(0);
+        }
+
+        .url-input button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-button {
+            padding: 12px 24px;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .back-button:hover {
+            background: rgba(67, 97, 238, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .date-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 18px;
+        }
+
+        .date-card {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(72, 149, 239, 0.1) 100%);
+            border-radius: var(--border-radius-sm);
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .date-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px var(--shadow-hover);
+            border-color: var(--accent-alt);
+        }
+
+        .date-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .date-card:hover::before {
+            opacity: 1;
+        }
+
+        .date-card.selected {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .date-card .date {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .date-card .year {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .loader .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(67, 97, 238, 0.2);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loader p {
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            display: none;
+            background: rgba(247, 37, 133, 0.1);
+            border-radius: var(--border-radius-sm);
+            padding: 18px;
+            margin-top: 15px;
+            border-left: 4px solid var(--warning);
+            transition: var(--transition);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .error p {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, rgba(76, 201, 240, 0.1) 0%, rgba(72, 149, 239, 0.1) 100%);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+
+        .instructions h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .instructions h2 i {
+            transition: transform 0.3s ease;
+        }
+
+        .instructions.collapsed h2 i {
+            transform: rotate(-90deg);
+        }
+
+        .instructions-content {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            max-height: 500px;
+            opacity: 1;
+            overflow: hidden;
+        }
+
+        .instructions.collapsed .instructions-content {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        .instructions ol {
+            padding-left: 25px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--dark);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        .footer p {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.3rem;
+                margin-top: 10px;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 0 15px;
+            }
+            
+            .url-input {
+                flex-direction: column;
+            }
+            
+            .url-input input, 
+            .url-input button {
+                width: 100%;
+            }
+            
+            .date-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 15px;
+            }
+            
+            .date-card {
+                padding: 18px 12px;
+            }
+            
+            .date-card .date {
+                font-size: 1.15rem;
+            }
+            
+            .card {
+                padding: 25px 20px;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .back-button {
+                align-self: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .date-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .url-input button {
+                justify-content: center;
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .loading-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .loading-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .loading-message {
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .loading-warning {
+            background: rgba(247, 37, 133, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            border-radius: var(--border-radius-sm);
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .loading-warning h3 {
+            color: var(--warning);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .loading-warning p {
+            color: var(--dark);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <h2 class="loading-title">Taking You Back in Time...</h2>
+            <p class="loading-message">Please wait while we retrieve the archived version of the website.</p>
+            <div class="loading-warning">
+                <h3><i class="fas fa-exclamation-triangle"></i> Important Notice</h3>
+                <p>Using this tool is somewhat slow, and not functional for anything other than viewing and reading. Don't use archived pages to input any important data!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Wayback Explorer</h1>
+            <p class="subtitle">Travel through time to see how websites looked in the past.</p>
+        </header>
+        
+        <main>
+            <div class="card input-section" id="inputSection">
+                <div class="url-input">
+                    <input type="url" id="urlInput" placeholder="Enter website URL (e.g., https://example.com)" autocomplete="off">
+                    <button id="fetchButton">
+                        <i class="fas fa-search"></i> Find Archived Versions
+                    </button>
+                </div>
+                
+                <div class="loader" id="loader">
+                    <div class="spinner"></div>
+                    <p>Searching the Wayback Machine archives...</p>
+                </div>
+                
+                <div class="error" id="error">
+                    <p><i class="fas fa-exclamation-triangle"></i> <span id="errorMessage"></span></p>
+                </div>
+            </div>
+            
+            <div class="card results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2 id="resultsTitle">Available Archive Dates</h2>
+                    <button class="back-button" id="backButton">
+                        <i class="fas fa-arrow-left"></i> Back to Search
+                    </button>
+                </div>
+                
+                <div class="date-grid" id="dateGrid">
+                    <!-- Date cards will be generated here -->
+                </div>
+            </div>
+            
+            <div class="card instructions collapsed" id="instructionsCard">
+                <h2>
+                    <span><i class="fas fa-info-circle"></i> How it works?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </h2>
+                <div class="instructions-content">
+                    <ol>
+                        <li>Enter a complete URL including http:// or https://</li>
+                        <li>Click "Find Archived Versions" to search</li>
+                        <li>Select a date from the available snapshots</li>
+                        <li>Explore the website as it appeared on that date</li>
+                        <li>Use the back button to search for another website</li>
+                    </ol>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <p> <i class="fas fa-heart" style="color: var(--warning);"></i> | Wayback Explorer v1.0</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const urlInput = document.getElementById('urlInput');
+            const fetchButton = document.getElementById('fetchButton');
+            const loader = document.getElementById('loader');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            const inputSection = document.getElementById('inputSection');
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const backButton = document.getElementById('backButton');
+            const dateGrid = document.getElementById('dateGrid');
+            const instructionsCard = document.getElementById('instructionsCard');
+            
+            // App state
+            let currentUrl = '';
+            let selectedDate = null;
+            let dates = [];
+            
+            // Fetch available dates
+            fetchButton.addEventListener('click', () => {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showError('Please enter a URL');
+                    return;
+                }
+                
+                if (!isValidUrl(url)) {
+                    showError('Please enter a valid URL (include http:// or https://)');
+                    return;
+                }
+                
+                currentUrl = url;
+                showLoader();
+                hideError();
+                
+                // Simulate API call (in a real implementation, this would call Wayback Machine API)
+                setTimeout(() => {
+                    hideLoader();
+                    
+                    // Generate mock dates for demonstration
+                    dates = generateMockDates();
+                    
+                    // Show results
+                    showResults();
+                }, 1500);
+            });
+            
+            // Back button
+            backButton.addEventListener('click', () => {
+                resultsSection.style.display = 'none';
+                inputSection.style.display = 'block';
+                selectedDate = null;
+            });
+            
+            // Toggle instructions visibility
+            instructionsCard.addEventListener('click', () => {
+                instructionsCard.classList.toggle('collapsed');
+            });
+            
+            // Helper functions
+            function isValidUrl(url) {
+                try {
+                    new URL(url);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+            
+            function showLoader() {
+                loader.style.display = 'block';
+                fetchButton.disabled = true;
+            }
+            
+            function hideLoader() {
+                loader.style.display = 'none';
+                fetchButton.disabled = false;
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.style.display = 'block';
+                
+                // Auto-hide error after 5 seconds
+                setTimeout(() => {
+                    hideError();
+                }, 5000);
+            }
+            
+            function hideError() {
+                error.style.display = 'none';
+            }
+            
+            function showResults() {
+                // Update title
+                resultsTitle.textContent = `Available snapshots for: ${currentUrl}`;
+                
+                // Clear existing date cards
+                dateGrid.innerHTML = '';
+                
+                // Create date cards
+                dates.forEach(date => {
+                    const dateCard = document.createElement('div');
+                    dateCard.className = 'date-card';
+                    dateCard.innerHTML = `
+                        <div class="date">${formatDate(date)}</div>
+                        <div class="year">${date.substring(0, 4)}</div>
+                    `;
+                    
+                    dateCard.addEventListener('click', () => {
+                        // Remove selected class from all cards
+                        document.querySelectorAll('.date-card').forEach(card => {
+                            card.classList.remove('selected');
+                        });
+                        
+                        // Add selected class to clicked card
+                        dateCard.classList.add('selected');
+                        
+                        // Update selected date
+                        selectedDate = date;
+                        
+                        // Show loading overlay
+                        const loadingOverlay = document.getElementById('loadingOverlay');
+                        loadingOverlay.style.display = 'flex';
+                        
+                        // Redirect after a short delay
+                        setTimeout(() => {
+                            const waybackUrl = `https://web.archive.org/web/${selectedDate}/${currentUrl}`;
+                            window.location.href = waybackUrl;
+                        }, 3000);
+                    });
+                    
+                    dateGrid.appendChild(dateCard);
+                });
+                
+                // Show results section
+                inputSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+                
+                // Add subtle animation to results
+                resultsSection.style.animation = 'fadeIn 0.5s ease';
+            }
+            
+            function formatDate(timestamp) {
+                const year = timestamp.substring(0, 4);
+                const month = timestamp.substring(4, 6);
+                const day = timestamp.substring(6, 8);
+                
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                
+                return `${parseInt(day)} ${monthNames[parseInt(month) - 1]}`;
+            }
+            
+            function generateMockDates() {
+                const dates = [];
+                const currentYear = new Date().getFullYear();
+                
+                // Generate dates for the past 10 years
+                for (let year = currentYear; year > currentYear - 10; year--) {
+                    for (let month = 1; month <= 12; month++) {
+                        // Only add some months to simulate real data
+                        if (Math.random() > 0.3) {
+                            const monthStr = month < 10 ? `0${month}` : `${month}`;
+                            const day = Math.floor(Math.random() * 28) + 1;
+                            const dayStr = day < 10 ? `0${day}` : `${day}`;
+                            
+                            // Timestamp in format YYYYMMDD
+                            dates.push(`${year}${monthStr}${dayStr}000000`);
+                        }
+                    }
+                }
+                
+                // Sort dates in descending order
+                dates.sort().reverse();
+                
+                return dates;
+            }
+            
+            // Focus on input when page loads
+            urlInput.focus();
+        });
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"03f1060c377142e295b50552d87dfe3c","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
